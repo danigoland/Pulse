@@ -39,7 +39,8 @@ type AIConfig struct {
 	CustomContext  string `json:"custom_context"`            // user-provided context about their infrastructure
 
 	// Multi-provider credentials - each provider can be configured independently
-	AnthropicAPIKey           string `json:"anthropic_api_key,omitempty"`           // Anthropic API key
+	AnthropicAPIKey           string `json:"anthropic_api_key,omitempty"`
+	AnthropicBaseURL          string `json:"anthropic_base_url,omitempty"`
 	OpenAIAPIKey              string `json:"openai_api_key,omitempty"`              // OpenAI API key
 	OpenRouterAPIKey          string `json:"openrouter_api_key,omitempty"`          // OpenRouter API key
 	DeepSeekAPIKey            string `json:"deepseek_api_key,omitempty"`            // DeepSeek API key
@@ -506,6 +507,7 @@ func (c *AIConfig) RemoveProvider(provider string) error {
 	switch provider {
 	case AIProviderAnthropic:
 		c.AnthropicAPIKey = ""
+		c.AnthropicBaseURL = ""
 		c.ClearOAuthTokens()
 	case AIProviderOpenAI:
 		c.OpenAIAPIKey = ""
@@ -633,6 +635,10 @@ func (c *AIConfig) GetAPIKeyForProvider(provider string) string {
 func (c *AIConfig) GetBaseURLForProvider(provider string) string {
 	provider = strings.ToLower(strings.TrimSpace(provider))
 	switch provider {
+	case AIProviderAnthropic:
+		if c != nil && c.AnthropicBaseURL != "" {
+			return c.AnthropicBaseURL
+		}
 	case AIProviderOllama:
 		if c != nil && c.OllamaBaseURL != "" {
 			return c.OllamaBaseURL

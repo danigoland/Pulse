@@ -100,6 +100,7 @@ export interface AISettings {
   patrol_auto_fix?: boolean; // true if Patrol can remediate without approval
   // Multi-provider configuration
   anthropic_configured: boolean; // true if Anthropic API key is set
+  anthropic_base_url?: string;
   openai_configured: boolean; // true if an OpenAI key or custom compatible endpoint is set
   openrouter_configured: boolean; // true if OpenRouter API key is set
   deepseek_configured: boolean; // true if DeepSeek API key is set
@@ -244,6 +245,7 @@ export interface AISettingsUpdateRequest {
   patrol_auto_fix?: boolean; // true if Patrol can remediate without approval
   // Multi-provider credentials
   anthropic_api_key?: string; // Set Anthropic API key
+  anthropic_base_url?: string;
   openai_api_key?: string; // Set OpenAI API key
   openrouter_api_key?: string; // Set OpenRouter API key
   deepseek_api_key?: string; // Set DeepSeek API key

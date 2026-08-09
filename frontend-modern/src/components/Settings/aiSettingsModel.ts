@@ -10,6 +10,7 @@ import type {
 
 export type AIProviderCredentialsFormState = {
   anthropicApiKey: string;
+  anthropicBaseUrl: string;
   openaiApiKey: string;
   openrouterApiKey: string;
   deepseekApiKey: string;
@@ -112,6 +113,16 @@ export const AI_PROVIDER_CONFIGS: AIProviderConfig[] = [
     actionLinkLabel: 'Get API key →',
     actionLinkHref: 'https://console.anthropic.com/settings/keys',
     clearTitle: 'Clear API key',
+    extraFields: [
+      {
+        label: 'Custom Base URL',
+        inputField: 'anthropicBaseUrl',
+        placeholder: 'https://api.meta.ai (optional)',
+        type: 'url',
+        helperText:
+          'Use an Anthropic Messages-compatible endpoint. Pulse appends /v1/messages when needed.',
+      },
+    ],
   },
   {
     provider: 'openai',

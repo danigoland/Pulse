@@ -371,7 +371,7 @@ Configure providers in the UI: **Settings → Pulse Intelligence → Provider & 
 
 ### Supported Providers
 
-- **Anthropic** (API key)
+- **Anthropic** (API key, with an optional Anthropic Messages-compatible base URL)
 - **OpenAI**
 - **OpenRouter**
 - **DeepSeek**
@@ -384,6 +384,12 @@ Configure providers in the UI: **Settings → Pulse Intelligence → Provider & 
 - **OpenAI-compatible base URL** (llama.cpp, LocalAI, LM Studio, and other
   compatible servers; the API key is optional when the custom endpoint is
   intentionally keyless)
+
+For an Anthropic-compatible endpoint, enter its root URL. Pulse appends
+`/v1/messages` when needed and preserves path-based gateway prefixes. Meta
+Model API uses `https://api.meta.ai` and bearer-token authentication; other
+Anthropic-compatible endpoints continue to use the standard `x-api-key`
+header.
 
 Legacy Anthropic OAuth fields may still appear in stored settings so existing
 installs can disconnect and clear old tokens, but Anthropic OAuth is not a

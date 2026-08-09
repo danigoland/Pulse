@@ -51,7 +51,7 @@ interface AISettingsStateOptions {
 }
 
 const AI_SETTINGS_PROVIDER_PAYLOAD_FIELDS: Record<AIProvider, string[]> = {
-  anthropic: ['anthropic_api_key'],
+  anthropic: ['anthropic_api_key', 'anthropic_base_url'],
   openai: ['openai_api_key', 'openai_base_url'],
   openrouter: ['openrouter_api_key'],
   deepseek: ['deepseek_api_key'],
@@ -296,6 +296,7 @@ export const useAISettingsState = (options: AISettingsStateOptions = {}) => {
     patrolFindingNotifyMinSeverity: 'warning' as 'warning' | 'critical',
     patrolAutoFix: false,
     anthropicApiKey: '',
+    anthropicBaseUrl: '',
     openaiApiKey: '',
     openrouterApiKey: '',
     deepseekApiKey: '',
@@ -394,6 +395,7 @@ export const useAISettingsState = (options: AISettingsStateOptions = {}) => {
         patrolFindingNotifyMinSeverity: 'warning',
         patrolAutoFix: false,
         anthropicApiKey: '',
+        anthropicBaseUrl: '',
         openaiApiKey: '',
         openrouterApiKey: '',
         deepseekApiKey: '',
@@ -442,6 +444,7 @@ export const useAISettingsState = (options: AISettingsStateOptions = {}) => {
         data.patrol_finding_notify_min_severity === 'critical' ? 'critical' : 'warning',
       patrolAutoFix: data.patrol_auto_fix || false,
       anthropicApiKey: '',
+      anthropicBaseUrl: data.anthropic_base_url || '',
       openaiApiKey: '',
       openrouterApiKey: '',
       deepseekApiKey: '',
@@ -1018,6 +1021,9 @@ export const useAISettingsState = (options: AISettingsStateOptions = {}) => {
       }
       if (form.anthropicApiKey.trim()) {
         payload.anthropic_api_key = form.anthropicApiKey.trim();
+      }
+      if (form.anthropicBaseUrl !== (settings()?.anthropic_base_url || '')) {
+        payload.anthropic_base_url = form.anthropicBaseUrl.trim();
       }
       if (form.openaiApiKey.trim()) {
         payload.openai_api_key = form.openaiApiKey.trim();

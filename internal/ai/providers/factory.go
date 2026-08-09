@@ -68,7 +68,8 @@ func NewForProvider(cfg *config.AIConfig, provider, model string) (Provider, err
 			}
 			return nil, fmt.Errorf("Anthropic API key not configured")
 		}
-		return NewAnthropicClient(apiKey, model, timeout), nil
+		baseURL := cfg.GetBaseURLForProvider(config.AIProviderAnthropic)
+		return NewAnthropicClientWithBaseURL(apiKey, model, baseURL, timeout), nil
 
 	case config.AIProviderOllama:
 		baseURL := cfg.GetBaseURLForProvider(config.AIProviderOllama)

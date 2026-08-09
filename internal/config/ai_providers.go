@@ -83,6 +83,7 @@ func aiProviderDefinitions() []AIProviderDefinition {
 			APIKeyField:      "anthropic_api_key",
 			ConfiguredField:  "anthropic_configured",
 			ClearKeyField:    "clear_anthropic_key",
+			BaseURLField:     "anthropic_base_url",
 			RequiresAPIKey:   true,
 			UserConfigurable: true,
 			EnvVars:          []string{"ANTHROPIC_API_KEY"},

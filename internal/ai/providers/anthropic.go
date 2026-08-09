@@ -41,9 +41,7 @@ func NewAnthropicClient(apiKey, model string, timeout time.Duration) *AnthropicC
 // This is useful for testing and for deployments that route requests through a proxy.
 // timeout is optional - pass 0 to use the default 5 minute timeout
 func NewAnthropicClientWithBaseURL(apiKey, model, baseURL string, timeout time.Duration) *AnthropicClient {
-	if baseURL == "" {
-		baseURL = anthropicAPIURL
-	}
+	baseURL = normalizeAnthropicMessagesEndpoint(baseURL)
 	if timeout <= 0 {
 		timeout = defaultClientTimeout
 	}
@@ -55,6 +53,29 @@ func NewAnthropicClientWithBaseURL(apiKey, model, baseURL string, timeout time.D
 			Timeout: timeout,
 		},
 	}
+}
+
+func normalizeAnthropicMessagesEndpoint(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return anthropicAPIURL
+	}
+
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return raw
+	}
+
+	path := strings.TrimRight(u.Path, "/")
+	switch {
+	case strings.HasSuffix(path, "/v1/messages"):
+	case strings.HasSuffix(path, "/v1"):
+		path += "/messages"
+	default:
+		path += "/v1/messages"
+	}
+	u.Path = path
+	return u.String()
 }
 
 // Name returns the provider name
@@ -328,7 +349,7 @@ func (c *AnthropicClient) Chat(ctx context.Context, req ChatRequest) (*ChatRespo
 		}
 
 		httpReq.Header.Set("Content-Type", "application/json")
-		httpReq.Header.Set("x-api-key", c.apiKey)
+		c.setAuthHeader(httpReq)
 		httpReq.Header.Set("anthropic-version", anthropicAPIVersion)
 
 		resp, err := c.client.Do(httpReq)
@@ -445,7 +466,16 @@ func (c *AnthropicClient) modelsEndpoint() string {
 	if err != nil || u.Scheme == "" || u.Host == "" {
 		return defaultURL
 	}
-	return u.Scheme + "://" + u.Host + "/v1/models"
+	u.Path = strings.TrimSuffix(u.Path, "/v1/messages") + "/v1/models"
+	return u.String()
+}
+
+func (c *AnthropicClient) setAuthHeader(req *http.Request) {
+	if strings.EqualFold(req.URL.Hostname(), "api.meta.ai") {
+		req.Header.Set("Authorization", "Bearer "+c.apiKey)
+		return
+	}
+	req.Header.Set("x-api-key", c.apiKey)
 }
 
 // ListModels fetches available models from the Anthropic API
@@ -455,7 +485,7 @@ func (c *AnthropicClient) ListModels(ctx context.Context) ([]ModelInfo, error) {
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	req.Header.Set("x-api-key", c.apiKey)
+	c.setAuthHeader(req)
 	req.Header.Set("anthropic-version", anthropicAPIVersion)
 
 	resp, err := c.client.Do(req)
@@ -634,7 +664,7 @@ func (c *AnthropicClient) ChatStream(ctx context.Context, req ChatRequest, callb
 	}
 
 	httpReq.Header.Set("Content-Type", "application/json")
-	httpReq.Header.Set("x-api-key", c.apiKey)
+	c.setAuthHeader(httpReq)
 	httpReq.Header.Set("anthropic-version", anthropicAPIVersion)
 	httpReq.Header.Set("Accept", "text/event-stream")
 

@@ -1838,6 +1838,7 @@ func aiSettingsUpdateTouchesProviderConfig(req AISettingsUpdateRequest) bool {
 		req.PatrolModel != nil ||
 		req.AuthMethod != nil ||
 		req.AnthropicAPIKey != nil ||
+		req.AnthropicBaseURL != nil ||
 		req.OpenAIAPIKey != nil ||
 		req.OpenRouterAPIKey != nil ||
 		req.DeepSeekAPIKey != nil ||
@@ -2420,7 +2421,8 @@ type AISettingsResponse struct {
 	UseProactiveThresholds            bool                  `json:"use_proactive_thresholds"`             // true if patrol warns before thresholds (false = use exact thresholds)
 	AvailableModels                   []providers.ModelInfo `json:"available_models"`                     // List of models for current provider
 	// Multi-provider credentials - shows which providers are configured
-	AnthropicConfigured       bool                           `json:"anthropic_configured"`      // true if Anthropic API key is set
+	AnthropicConfigured       bool                           `json:"anthropic_configured"` // true if Anthropic API key is set
+	AnthropicBaseURL          string                         `json:"anthropic_base_url,omitempty"`
 	OpenAIConfigured          bool                           `json:"openai_configured"`         // true if OpenAI API key is set
 	OpenRouterConfigured      bool                           `json:"openrouter_configured"`     // true if OpenRouter API key is set
 	DeepSeekConfigured        bool                           `json:"deepseek_configured"`       // true if DeepSeek API key is set
@@ -2600,7 +2602,8 @@ type AISettingsUpdateRequest struct {
 	PatrolFindingNotifyMinSeverity    *string `json:"patrol_finding_notify_min_severity,omitempty"`   // "warning" | "critical"
 	UseProactiveThresholds            *bool   `json:"use_proactive_thresholds,omitempty"`             // true if patrol warns before thresholds (default: false = exact thresholds)
 	// Multi-provider credentials
-	AnthropicAPIKey           *string `json:"anthropic_api_key,omitempty"`  // Set Anthropic API key
+	AnthropicAPIKey           *string `json:"anthropic_api_key,omitempty"`
+	AnthropicBaseURL          *string `json:"anthropic_base_url,omitempty"`
 	OpenAIAPIKey              *string `json:"openai_api_key,omitempty"`     // Set OpenAI API key
 	OpenRouterAPIKey          *string `json:"openrouter_api_key,omitempty"` // Set OpenRouter API key
 	DeepSeekAPIKey            *string `json:"deepseek_api_key,omitempty"`   // Set DeepSeek API key
@@ -2760,6 +2763,7 @@ func (h *AISettingsHandler) HandleGetAISettings(w http.ResponseWriter, r *http.R
 		AvailableModels:                   nil, // Now populated via /api/ai/models endpoint
 		// Multi-provider configuration
 		AnthropicConfigured:       settings.HasProvider(config.AIProviderAnthropic),
+		AnthropicBaseURL:          settings.AnthropicBaseURL,
 		OpenAIConfigured:          settings.HasProvider(config.AIProviderOpenAI),
 		OpenRouterConfigured:      settings.HasProvider(config.AIProviderOpenRouter),
 		DeepSeekConfigured:        settings.HasProvider(config.AIProviderDeepSeek),
@@ -2988,6 +2992,19 @@ func (h *AISettingsHandler) HandleUpdateAISettings(w http.ResponseWriter, r *htt
 				return
 			}
 			settings.OpenAIBaseURL = strings.TrimRight(normalized.String(), "/")
+		}
+	}
+	if req.AnthropicBaseURL != nil {
+		raw := strings.TrimSpace(*req.AnthropicBaseURL)
+		if raw == "" {
+			settings.AnthropicBaseURL = ""
+		} else {
+			normalized, err := securityutil.NormalizeHTTPBaseURL(raw, "")
+			if err != nil {
+				http.Error(w, "anthropic_base_url "+err.Error(), http.StatusBadRequest)
+				return
+			}
+			settings.AnthropicBaseURL = strings.TrimRight(normalized.String(), "/")
 		}
 	}
 	if req.ZaiBaseURL != nil {
@@ -3315,6 +3332,7 @@ func (h *AISettingsHandler) HandleUpdateAISettings(w http.ResponseWriter, r *htt
 		AvailableModels:                   nil, // Now populated via /api/ai/models endpoint
 		// Multi-provider configuration
 		AnthropicConfigured:       settings.HasProvider(config.AIProviderAnthropic),
+		AnthropicBaseURL:          settings.AnthropicBaseURL,
 		OpenAIConfigured:          settings.HasProvider(config.AIProviderOpenAI),
 		OpenRouterConfigured:      settings.HasProvider(config.AIProviderOpenRouter),
 		DeepSeekConfigured:        settings.HasProvider(config.AIProviderDeepSeek),
