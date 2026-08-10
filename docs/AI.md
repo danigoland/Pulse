@@ -385,11 +385,12 @@ Configure providers in the UI: **Settings → Pulse Intelligence → Provider & 
   compatible servers; the API key is optional when the custom endpoint is
   intentionally keyless)
 
-For an Anthropic-compatible endpoint, enter its root URL. Pulse appends
-`/v1/messages` when needed and preserves path-based gateway prefixes. Meta
-Model API uses `https://api.meta.ai` and bearer-token authentication; other
-Anthropic-compatible endpoints continue to use the standard `x-api-key`
-header.
+For an Anthropic-compatible endpoint, enter its root URL. Pulse derives both
+`/v1/messages` for chat and `/v1/models` for connection testing and model
+discovery, preserving path-based gateway prefixes. Custom endpoints must
+implement both routes. Meta Model API uses `https://api.meta.ai` and
+bearer-token authentication; other Anthropic-compatible endpoints continue to
+use the standard `x-api-key` header.
 
 Legacy Anthropic OAuth fields may still appear in stored settings so existing
 installs can disconnect and clear old tokens, but Anthropic OAuth is not a
